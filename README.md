@@ -16,10 +16,49 @@ Long-term direction: map non-coding DNA to biological mechanisms, and eventually
 ## Status
 Milestone 1 (in progress): local explorer with CHM13 sequence, genes, repeats, lifted ENCODE regulatory elements and variants.
 
+## Build
+The coverage and fetch tools are C++20 and use CMake. The only library dependency is zlib, which is used to read gzipped GFF files.
+
+Linux and macOS:
+
+```
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Windows (MSVC):
+
+```
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+zlib must be visible to CMake (`find_package(ZLIB)`). On Windows, set `ZLIB_ROOT` or `CMAKE_PREFIX_PATH` if zlib is not on the default search path.
+
 ## Data
-Genome and annotation files are **not** in this repo (10 to 20 GB). A fetch script will download them:
+Genome and annotation files are **not** in this repo (10 to 20 GB). Download them with the fetch tool:
+
+```
+./build/fetch_data
+./build/fetch_data /path/to/data
+```
+
+The default target directory is `data`. Fetch uses system `curl`, then `bgzip` and `samtools faidx` for `hs1.fa.bgz`, and UCSC `bigBedToBed` plus `liftOver` to lift ENCODE cCREs onto hs1. Existing non-empty files are skipped. On Windows, run fetch under WSL.
+
 - Sequence: UCSC `hs1.fa.gz`, stored bgzipped with `samtools faidx`.
 - liftOver chains `hg38ToHs1` / `hs1ToHg38` from UCSC.
+
+## Coverage
+After the data directory is populated, compute per-base coverage shares:
+
+```
+./build/coverage data
+cd data && ../build/coverage
+```
+
+The optional argument is the data directory and defaults to `.`, matching a run from inside `data/`. The report lists `genes`, `ccre`, `known`, `identified`, `nothing`, `notInGRCh38`, `total`, then intron, repeat, and remaining unknown percentages.
 
 ## Licence and usage
 Everything made for this project (code, logo, graphics, docs) is MIT licensed (see `LICENSE`).
