@@ -1,0 +1,7 @@
+#repeats
+track name=rmsk
+chr1	0	120	rep1
+chr1	180	220	rep2
+chr1	500	600	rep3
+chr2	0	200	rep4
+chr2	190	250	rep5

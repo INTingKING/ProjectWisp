@@ -1,0 +1,8 @@
+genes 230 14.38%
+ccre 130 8.12%
+known 320 20.00%
+identified 360 22.50%
+nothing 920 57.50%
+notInGRCh38 160 10.00%
+total 1600
+introns 6.88% repeats 21.88% nothing 51.25%

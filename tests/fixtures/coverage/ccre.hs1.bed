@@ -1,0 +1,7 @@
+# comment
+track name=ccre
+browser position chr1:1-100
+chr1	140	210	ccre1
+chr1	390	420	ccre2
+chr2	70	90	ccre3
+chr3	10	20	ccre4
