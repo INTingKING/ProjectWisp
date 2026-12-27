@@ -1,17 +1,16 @@
 #include "wisp/intervals.hpp"
 
 #include <algorithm>
+#include <iterator>
+#include <ranges>
+#include <tuple>
 
 namespace wisp {
 
 void merge_intervals(IntervalMap& intervals) {
-    for (auto& entry : intervals) {
-        auto& values = entry.second;
-        std::sort(values.begin(), values.end(), [](const Interval& left, const Interval& right) {
-            if (left.start != right.start) {
-                return left.start < right.start;
-            }
-            return left.end < right.end;
+    for (std::vector<Interval>& values : intervals | std::views::values) {
+        std::ranges::sort(values, [](const Interval& left, const Interval& right) {
+            return std::tie(left.start, left.end) < std::tie(right.start, right.end);
         });
         std::vector<Interval> merged;
         for (const Interval& interval : values) {
@@ -27,8 +26,8 @@ void merge_intervals(IntervalMap& intervals) {
 
 std::int64_t total_bases(const IntervalMap& intervals) {
     std::int64_t total = 0;
-    for (const auto& entry : intervals) {
-        for (const Interval& interval : entry.second) {
+    for (const std::vector<Interval>& values : intervals | std::views::values) {
+        for (const Interval& interval : values) {
             total += interval.end - interval.start;
         }
     }
@@ -37,13 +36,11 @@ std::int64_t total_bases(const IntervalMap& intervals) {
 
 IntervalMap subtract_intervals(const IntervalMap& minuend, const IntervalMap& subtrahend) {
     IntervalMap result;
-    for (const auto& entry : minuend) {
-        const std::string& chrom = entry.first;
-        const std::vector<Interval>& values = entry.second;
+    for (const auto& [chrom, values] : minuend) {
         static const std::vector<Interval> empty;
         const auto found = subtrahend.find(chrom);
         const std::vector<Interval>& blockers = found == subtrahend.end() ? empty : found->second;
-        std::size_t index = 0;
+        std::size_t index = 0uz;
         std::vector<Interval> kept;
         for (const Interval& interval : values) {
             while (index < blockers.size() && blockers[index].end <= interval.start) {
@@ -69,9 +66,9 @@ IntervalMap subtract_intervals(const IntervalMap& minuend, const IntervalMap& su
 
 IntervalMap unite_intervals(const IntervalMap& left, const IntervalMap& right) {
     IntervalMap united = left;
-    for (const auto& entry : right) {
-        auto& dest = united[entry.first];
-        dest.insert(dest.end(), entry.second.begin(), entry.second.end());
+    for (const auto& [chrom, values] : right) {
+        auto& dest = united[chrom];
+        std::ranges::copy(values, std::back_inserter(dest));
     }
     merge_intervals(united);
     return united;

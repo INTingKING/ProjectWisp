@@ -17,7 +17,7 @@ Long-term direction: map non-coding DNA to biological mechanisms, and eventually
 Milestone 1 (in progress): local explorer with CHM13 sequence, genes, repeats, lifted ENCODE regulatory elements and variants.
 
 ## Build
-The coverage and fetch tools are C++20 and use CMake. The only library dependency is zlib, which is used to read gzipped GFF files.
+The coverage and fetch tools are C++23 and use CMake. The only library dependency is zlib, which is used to read gzipped GFF files.
 
 Linux and macOS:
 

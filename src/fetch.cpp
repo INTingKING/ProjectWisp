@@ -8,13 +8,14 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace wisp {
 namespace {
 
-constexpr const char* kT2t = "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies";
-constexpr const char* kUcsc = "https://hgdownload.soe.ucsc.edu";
+constexpr std::string_view kT2t = "https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies";
+constexpr std::string_view kUcsc = "https://hgdownload.soe.ucsc.edu";
 
 struct DownloadItem {
     std::string url;
