@@ -6,11 +6,12 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <format>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace wisp {
@@ -27,7 +28,7 @@ std::vector<std::string> split_ws(const std::string& line) {
 }
 
 void strip_cr(std::string& line) {
-    if (!line.empty() && line.back() == '\r') {
+    if (line.ends_with('\r')) {
         line.pop_back();
     }
 }
@@ -42,7 +43,7 @@ std::int64_t genome_size(const std::filesystem::path& path) {
     while (std::getline(in, line)) {
         strip_cr(line);
         const std::vector<std::string> fields = split_ws(line);
-        if (fields.size() < 2) {
+        if (fields.size() < 2uz) {
             throw std::runtime_error("invalid FAI line in " + path.string());
         }
         total += std::stoll(fields[1]);
@@ -50,13 +51,13 @@ std::int64_t genome_size(const std::filesystem::path& path) {
     return total;
 }
 
-IntervalMap load_gff(const std::filesystem::path& path, const std::string& feature) {
+IntervalMap load_gff(const std::filesystem::path& path, std::string_view feature) {
     GzipReader reader(path);
     IntervalMap intervals;
     std::string line;
     while (reader.read_line(line)) {
         const std::vector<std::string> fields = split_tabs(line);
-        if (fields.size() > 4 && fields[2] == feature) {
+        if (fields.size() > 4uz && fields[2] == feature) {
             intervals[fields[0]].push_back(Interval{std::stoll(fields[3]) - 1, std::stoll(fields[4])});
         }
     }
@@ -76,12 +77,11 @@ IntervalMap load_bed(const std::filesystem::path& path) {
         if (line.empty()) {
             continue;
         }
-        const char first = line[0];
-        if (first == '#' || first == 't' || first == 'b') {
+        if (line.starts_with('#') || line.starts_with('t') || line.starts_with('b')) {
             continue;
         }
         const std::vector<std::string> fields = split_tabs(line);
-        if (fields.size() < 3) {
+        if (fields.size() < 3uz) {
             throw std::runtime_error("invalid BED line in " + path.string());
         }
         intervals[fields[0]].push_back(Interval{std::stoll(fields[1]), std::stoll(fields[2])});
@@ -91,17 +91,12 @@ IntervalMap load_bed(const std::filesystem::path& path) {
 }
 
 std::string format_share(const std::string& name, std::int64_t value, std::int64_t total) {
-    std::ostringstream out;
-    out << name << ' ' << value << ' ' << std::fixed << std::setprecision(2)
-        << (100.0 * static_cast<double>(value) / static_cast<double>(total)) << '%';
-    return out.str();
+    return std::format("{} {} {:.2f}%", name, value,
+                       100.0 * static_cast<double>(value) / static_cast<double>(total));
 }
 
 std::string format_percent(std::int64_t value, std::int64_t total) {
-    std::ostringstream out;
-    out << std::fixed << std::setprecision(2)
-        << (100.0 * static_cast<double>(value) / static_cast<double>(total)) << '%';
-    return out.str();
+    return std::format("{:.2f}%", 100.0 * static_cast<double>(value) / static_cast<double>(total));
 }
 
 }

@@ -36,8 +36,8 @@ std::string quote_windows_arg(const std::string& arg) {
 
 std::string join_windows_command(const std::vector<std::string>& args) {
     std::string command;
-    for (std::size_t i = 0; i < args.size(); ++i) {
-        if (i != 0) {
+    for (std::size_t i = 0uz; i < args.size(); ++i) {
+        if (i != 0uz) {
             command.push_back(' ');
         }
         command += quote_windows_arg(args[i]);
